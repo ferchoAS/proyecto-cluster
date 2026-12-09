@@ -59,6 +59,7 @@ El clúster opera sobre una red privada Host-Only (`192.168.56.0/24`) con tres m
 ```text
 proyecto-cluster/
 ├── .gitattributes                 # Fuerza saltos de línea LF en scripts y configs (compatibilidad Windows/Linux)
+├── .gitignore                     # Ignora archivos locales de Vagrant (.vagrant/), cachés y logs
 ├── README.md                      # Documentación del proyecto
 ├── Vagrantfile                    # Definición de las 3 VMs, red privada y aprovisionamiento
 ├── app/
@@ -214,6 +215,54 @@ Sigue estos pasos para validar el failover automático y la resincronización po
 5. **Verifica la recuperación y sincronización automática:**
    - En [http://192.168.56.10:8404/stats](http://192.168.56.10:8404/stats), `nodo1` volverá automáticamente a estado **UP** tras superar 2 comprobaciones consecutivas de `GET /health`.
    - Recarga [http://192.168.56.10](http://192.168.56.10) varias veces hasta que responda `nodo1` y confirma que el mensaje creado durante su ausencia ya aparece replicado mediante GTID.
+
+---
+
+## Guía rápida: correr todo y detener todo
+
+Si ya tienes instalados Git, VirtualBox y Vagrant, este es el flujo completo de principio a fin:
+
+### 1. Correr todo el clúster
+
+```bash
+# Clonar y entrar al proyecto (solo la primera vez)
+git clone https://github.com/ferchoAS/proyecto-cluster.git
+cd proyecto-cluster
+
+# Levantar y aprovisionar balanceador, nodo1 y nodo2
+vagrant up
+
+# Confirmar que las 3 VMs estén en estado "running"
+vagrant status
+```
+
+Con las 3 máquinas activas, abre en tu navegador `http://192.168.56.10` (aplicación web) y `http://192.168.56.10:8404/stats` (usuario `admin`, contraseña `admin123`).
+
+### 2. Detener todo al terminar
+
+Elige la opción según lo que necesites después de probar el proyecto:
+
+- **Apagar para continuar después (recomendado):** detiene ordenadamente las 3 VMs y libera RAM, conservando la configuración y los datos guardados en MariaDB.
+  ```bash
+  vagrant halt
+  ```
+  *Para volver a encenderlo después, entra a la carpeta del proyecto y ejecuta `vagrant up` (arrancará en menos de un minuto).*
+
+- **Pausar el estado actual:** congela las 3 VMs exactamente como están en RAM para reanudarlas rápido después.
+  ```bash
+  vagrant suspend
+  ```
+  *Para continuar ejecuta `vagrant resume`.*
+
+- **Eliminar las máquinas virtuales (liberar espacio en disco):** borra por completo las 3 VMs creadas en VirtualBox.
+  ```bash
+  vagrant destroy -f
+  ```
+
+- **Limpieza total (opcional):** si ya no volverás a usar el proyecto y quieres borrar también la imagen base de Ubuntu (`ubuntu/jammy64`) que descarga Vagrant:
+  ```bash
+  vagrant box remove ubuntu/jammy64
+  ```
 
 ---
 
