@@ -1,0 +1,15 @@
+[Unit]
+Description=Consola Flask del Cluster (Gunicorn)
+After=network.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/cluster-app
+ExecStart=/usr/bin/gunicorn --workers 2 --bind 127.0.0.1:5000 app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
